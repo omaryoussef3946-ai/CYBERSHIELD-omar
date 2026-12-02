@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cryptography Lab – CYBERSHIELD</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .crypto-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+    .crypto-nav-btn {
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+    }
+    .crypto-nav-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .crypto-nav-btn.active {
+      background: rgba(0, 242, 254, 0.12);
+      color: var(--accent-cyan);
+      border-color: var(--border-glow);
+    }
+    .crypto-section {
+      display: none;
+    }
+    .crypto-section.active {
+      display: block;
+    }
+    .crypto-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .crypto-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    .status-box-safe {
+      padding: 0.85rem 1rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-sm);
+      color: var(--accent-safe);
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+    .status-box-danger {
+      padding: 0.85rem 1rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      color: var(--accent-danger);
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+    .historical-banner {
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.5rem;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .playfair-matrix {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(44px, 56px));
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .playfair-cell {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--accent-cyan);
+    }
+    .pair-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+    .pair-pill {
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #ddd6fe;
+    }
+    .zigzag-visual-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(5, 10, 22, 0.85);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+    .zigzag-grid {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      white-space: pre;
+      color: var(--accent-cyan);
+    }
+    .zigzag-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .zigzag-rail-label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      min-width: 52px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CYBERSHIELD</span>
+          <span class="brand-subtitle">Security Suite</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Core Operations</span>
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Dashboard
+        </a>
+        <a href="phishing.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          Phishing Detection
+        </a>
+        <a href="password-analyzer.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Password Analyzer
+        </a>
+        <a href="vault.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          Secure Password Vault
+        </a>
+        <a href="cryptography.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          Cryptography Lab
+        </a>
+
+        <span class="nav-section-label" style="margin-top: 1rem;">Intelligence &amp; Audit</span>
+        <a href="reports.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Security Reports
+        </a>
+        <a href="settings.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="user-info">
+            <div class="user-avatar">CS</div>
+            <div>
+              <div class="user-name">Guest User</div>
+              <div class="user-role">DEMO</div>
+            </div>
+          </div>
+          <button class="btn-logout" title="Sign Out">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" style="background:none;border:none;color:white;cursor:pointer;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="page-title-box">
+            <h1>Classical Cryptography Lab</h1>
+            <p>Interactive educational laboratory for classical substitution and transposition ciphers</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="historical-banner">
+          <span>&#9888;</span>
+          <span><strong>Educational Purposes Only:</strong> Classical ciphers (Caesar, Monoalphabetic, Playfair, Zigzag, Vigen&egrave;re) are historical demonstrations and are <strong>NOT secure</strong> for protecting modern sensitive data. Production systems must use authenticated modern standards such as AES-256-GCM.</span>
+        </div>
+
+        <!-- Six Lab Navigation Tabs -->
+        <div class="crypto-nav">
+          <button type="button" class="crypto-nav-btn active" data-target="sec-caesar">1. Caesar Cipher</button>
+          <button type="button" class="crypto-nav-btn" data-target="sec-mono">2. Monoalphabetic (Simple Substitution)</button>
+          <button type="button" class="crypto-nav-btn" data-target="sec-playfair">3. Playfair Cipher</button>
+          <button type="button" class="crypto-nav-btn" data-target="sec-railfence">4. Zigzag (Rail Fence)</button>
+          <button type="button" class="crypto-nav-btn" data-target="sec-vigenere">5. Vigen&egrave;re Cipher</button>
+          <button type="button" class="crypto-nav-btn" data-target="sec-guide">6. Educational Guide</button>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 1: CAESAR CIPHER -->
+        <!-- ================================================================ -->
+        <div id="sec-caesar" class="crypto-section active">
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">1. Caesar Cipher</h3>
+                <p class="card-subtitle">Shifts each English letter by a fixed integer key modulo 26 while preserving case, spaces, and punctuation</p>
+              </div>
+              <span class="badge badge-suspicious">Educational Only</span>
+            </div>
+
+            <div class="crypto-two-col">
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="caesar-shift">Shift Key (Integer, e.g. 3)</label>
+                  <input type="number" id="caesar-shift" class="form-input form-input-mono" value="3" step="1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="caesar-input">Input Text</label>
+                  <textarea id="caesar-input" class="form-textarea" placeholder="Enter plaintext to encrypt (or ciphertext to decrypt)...">CyberShield Security Lab 2026!</textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-caesar-encrypt" class="btn btn-primary">Encrypt</button>
+                  <button type="button" id="btn-caesar-decrypt" class="btn btn-secondary">Decrypt</button>
+                  <button type="button" id="btn-caesar-clear" class="btn btn-secondary">Clear</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="caesar-encrypted-out">Encrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="caesar-encrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" placeholder="Encrypted ciphertext will appear here..."></textarea>
+                    <button type="button" id="btn-caesar-copy-enc" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="caesar-decrypted-out">Decrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="caesar-decrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" readonly placeholder="Decrypted plaintext will appear here..."></textarea>
+                    <button type="button" id="btn-caesar-copy-dec" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div id="caesar-status-box" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 2: MONOALPHABETIC (SIMPLE SUBSTITUTION) CIPHER -->
+        <!-- ================================================================ -->
+        <div id="sec-mono" class="crypto-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">2. Monoalphabetic (Simple Substitution) Cipher</h3>
+                <p class="card-subtitle">Maps A&ndash;Z to a custom 26-letter substitution alphabet with exact inverse decryption</p>
+              </div>
+              <span class="badge badge-suspicious">Educational Only</span>
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <label class="form-label" for="mono-key" style="margin-bottom: 0;">Encryption Key / Custom Substitution Alphabet (26 Unique Letters A&ndash;Z)</label>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span id="mono-key-badge" class="badge badge-safe">26/26 Valid</span>
+                  <button type="button" id="btn-mono-random-key" class="btn btn-secondary btn-sm">Randomize Key</button>
+                </div>
+              </div>
+              <input type="text" id="mono-key" class="form-input form-input-mono" maxlength="32" value="QWERTYUIOPASDFGHJKLZXCVBNM" placeholder="Enter 26 unique English letters...">
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.3rem;">Plain alphabet: <code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code></div>
+            </div>
+
+            <div class="crypto-two-col">
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="mono-input">Input Text</label>
+                  <textarea id="mono-input" class="form-textarea" placeholder="Enter plaintext to encrypt (or ciphertext to decrypt)...">Meet at CyberShield Lab, Room 404!</textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-mono-encrypt" class="btn btn-primary">Encrypt</button>
+                  <button type="button" id="btn-mono-decrypt" class="btn btn-secondary">Decrypt</button>
+                  <button type="button" id="btn-mono-clear" class="btn btn-secondary">Clear</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="mono-encrypted-out">Encrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="mono-encrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" placeholder="Encrypted substitution output..."></textarea>
+                    <button type="button" id="btn-mono-copy-enc" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mono-decrypted-out">Decrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="mono-decrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" readonly placeholder="Decrypted plaintext output..."></textarea>
+                    <button type="button" id="btn-mono-copy-dec" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div id="mono-status-box" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 3: PLAYFAIR CIPHER -->
+        <!-- ================================================================ -->
+        <div id="sec-playfair" class="crypto-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">3. Playfair Cipher</h3>
+                <p class="card-subtitle">Digraph substitution cipher using a 5&times;5 keyword matrix (I/J combined, repeated letters separated with X)</p>
+              </div>
+              <span class="badge badge-suspicious">Educational Only</span>
+            </div>
+
+            <div class="crypto-two-col">
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="playfair-keyword">Keyword (English Letters A&ndash;Z)</label>
+                  <input type="text" id="playfair-keyword" class="form-input form-input-mono" value="MONARCHY" placeholder="Enter Playfair keyword (e.g. MONARCHY)...">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="playfair-input">Input Text</label>
+                  <textarea id="playfair-input" class="form-textarea" placeholder="Enter plaintext (e.g. BALLOON or INSTRUMENTS)...">BALLOON</textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-playfair-encrypt" class="btn btn-primary">Encrypt</button>
+                  <button type="button" id="btn-playfair-decrypt" class="btn btn-secondary">Decrypt</button>
+                  <button type="button" id="btn-playfair-clear" class="btn btn-secondary">Clear</button>
+                </div>
+
+                <div style="margin-top: 1.25rem;">
+                  <span class="form-label" style="display: block;">Generated 5&times;5 Key Matrix (I/J merged)</span>
+                  <div id="playfair-matrix-grid" class="playfair-matrix"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-group">
+                  <label class="form-label">Prepared Letter Pairs (Digraphs)</label>
+                  <div id="playfair-pairs-out" class="pair-pills">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Click Encrypt or Decrypt to inspect digraph pairs...</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="playfair-encrypted-out">Encrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="playfair-encrypted-out" class="form-input form-input-mono" placeholder="Playfair ciphertext...">
+                    <button type="button" id="btn-playfair-copy-enc" class="btn btn-secondary btn-sm">Copy</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="playfair-decrypted-out">Decrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="playfair-decrypted-out" class="form-input form-input-mono" readonly placeholder="Decrypted digraph text...">
+                    <button type="button" id="btn-playfair-copy-dec" class="btn btn-secondary btn-sm">Copy</button>
+                  </div>
+                </div>
+                <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.5rem;">
+                  Note: Standard Playfair converts text to uppercase A&ndash;Z, merges J into I, separates consecutive duplicate letters with <code>X</code> (e.g. <code>LL</code> &rarr; <code>LX L...</code>), and pads odd lengths with <code>X</code>.
+                </div>
+                <div id="playfair-status-box" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 4: ZIGZAG (RAIL FENCE) CIPHER -->
+        <!-- ================================================================ -->
+        <div id="sec-railfence" class="crypto-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">4. Zigzag (Rail Fence) Cipher</h3>
+                <p class="card-subtitle">Transposition cipher writing characters diagonally down and up across configurable rails</p>
+              </div>
+              <span class="badge badge-suspicious">Educational Only</span>
+            </div>
+
+            <div class="crypto-two-col">
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="rail-count">Number of Rails (Integer &ge; 2)</label>
+                  <input type="number" id="rail-count" class="form-input form-input-mono" value="3" min="2" max="100" step="1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rail-input">Input Text</label>
+                  <textarea id="rail-input" class="form-textarea" placeholder="Enter plaintext to encrypt (or ciphertext to decrypt)...">DEFEND THE EAST WALL!</textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-rail-encrypt" class="btn btn-primary">Encrypt</button>
+                  <button type="button" id="btn-rail-decrypt" class="btn btn-secondary">Decrypt</button>
+                  <button type="button" id="btn-rail-clear" class="btn btn-secondary">Clear</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="rail-encrypted-out">Encrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="rail-encrypted-out" class="form-input form-input-mono" placeholder="Encrypted rail-fence output...">
+                    <button type="button" id="btn-rail-copy-enc" class="btn btn-secondary btn-sm">Copy</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rail-decrypted-out">Decrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="rail-decrypted-out" class="form-input form-input-mono" readonly placeholder="Decrypted original message...">
+                    <button type="button" id="btn-rail-copy-dec" class="btn btn-secondary btn-sm">Copy</button>
+                  </div>
+                </div>
+                <div id="rail-status-box" style="display: none;"></div>
+              </div>
+            </div>
+
+            <div class="zigzag-visual-box">
+              <span class="form-label" style="display: block; margin-bottom: 0.5rem;">Visual Zigzag Rail Representation (spaces shown as <code>_</code>)</span>
+              <div id="rail-visual-grid" class="zigzag-grid">Click Encrypt or Decrypt to render the zigzag rail pattern...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 5: VIGENERE CIPHER -->
+        <!-- ================================================================ -->
+        <div id="sec-vigenere" class="crypto-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">5. Vigen&egrave;re Cipher</h3>
+                <p class="card-subtitle">Polyalphabetic substitution cipher applying a repeating keyword shift modulo 26</p>
+              </div>
+              <span class="badge badge-suspicious">Educational Only</span>
+            </div>
+
+            <div class="crypto-two-col">
+              <div>
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                    <label class="form-label" for="vigenere-key" style="margin-bottom: 0;">Keyword (English Letters A&ndash;Z Only)</label>
+                    <span id="vigenere-key-badge" class="badge badge-safe">Valid Key</span>
+                  </div>
+                  <input type="text" id="vigenere-key" class="form-input form-input-mono" value="CYBER" placeholder="Enter alphabetic keyword (e.g. CYBER)...">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="vigenere-input">Input Text</label>
+                  <textarea id="vigenere-input" class="form-textarea" placeholder="Enter plaintext to encrypt (or ciphertext to decrypt)...">Attack at Dawn! 2026</textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-vigenere-encrypt" class="btn btn-primary">Encrypt</button>
+                  <button type="button" id="btn-vigenere-decrypt" class="btn btn-secondary">Decrypt</button>
+                  <button type="button" id="btn-vigenere-clear" class="btn btn-secondary">Clear</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="form-group">
+                  <label class="form-label" for="vigenere-encrypted-out">Encrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="vigenere-encrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" placeholder="Encrypted Vigenere ciphertext..."></textarea>
+                    <button type="button" id="btn-vigenere-copy-enc" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="vigenere-decrypted-out">Decrypted Output</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <textarea id="vigenere-decrypted-out" class="form-textarea form-input-mono" style="min-height: 76px;" readonly placeholder="Decrypted plaintext output..."></textarea>
+                    <button type="button" id="btn-vigenere-copy-dec" class="btn btn-secondary btn-sm" style="align-self: flex-start;">Copy</button>
+                  </div>
+                </div>
+                <div id="vigenere-status-box" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6: EDUCATIONAL GUIDE -->
+        <!-- ================================================================ -->
+        <div id="sec-guide" class="crypto-section">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem;">
+            <div class="glass-card">
+              <h3 class="card-title" style="color: var(--accent-cyan); margin-bottom: 0.75rem;">1. Caesar Cipher</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                A monoalphabetic shift cipher where each letter is shifted by a fixed offset <code>k</code>: <code>E(x) = (x + k) mod 26</code> and <code>D(x) = (x - k + 26) mod 26</code>. Because there are only 25 non-trivial shifts, it is immediately broken by brute-force.
+              </p>
+            </div>
+
+            <div class="glass-card">
+              <h3 class="card-title" style="color: var(--accent-safe); margin-bottom: 0.75rem;">2. Monoalphabetic (Simple Substitution)</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                Replaces each letter of the alphabet with a fixed partner from a custom 26-letter permutation key. Although there are <code>26!</code> possible keys, every plaintext letter maps to the exact same ciphertext symbol, allowing rapid cryptanalysis via English letter frequency analysis.
+              </p>
+            </div>
+
+            <div class="glass-card">
+              <h3 class="card-title" style="color: var(--accent-purple); margin-bottom: 0.75rem;">3. Playfair Cipher</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                A digraph substitution cipher using a 5&times;5 keyword matrix (combining <code>I</code> and <code>J</code>). Plaintext is split into pairs, separating repeated letters with <code>X</code>, and encrypted by row, column, or rectangle rules. Hides single-letter frequencies but falls to digraph frequency analysis.
+              </p>
+            </div>
+
+            <div class="glass-card">
+              <h3 class="card-title" style="color: var(--accent-cyan); margin-bottom: 0.75rem;">4. Zigzag (Rail Fence) Cipher</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                A classical transposition cipher: instead of altering characters, it writes them diagonally down and up across <code>R</code> rails and reads row by row. With a small keyspace (number of rails), an attacker can test every rail count in milliseconds.
+              </p>
+            </div>
+
+            <div class="glass-card">
+              <h3 class="card-title" style="color: var(--accent-safe); margin-bottom: 0.75rem;">5. Vigen&egrave;re Cipher</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                A polyalphabetic cipher that applies a repeating keyword of shifts across letters: <code>E(p_i) = (p_i + k_j) mod 26</code>. It masks simple single-letter frequency counts, yet repeating key periods can be broken using Kasiski examination and Index of Coincidence.
+              </p>
+            </div>
+
+            <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.35);">
+              <h3 class="card-title" style="color: var(--accent-warning); margin-bottom: 0.75rem;">6. Why Classical Ciphers Are Insecure Today</h3>
+              <p style="font-size: 0.87rem; line-height: 1.65;">
+                All five classical ciphers are <strong>historical educational demonstrations</strong>. They lack modern diffusion, confusion, large random nonces, and integrity authentication tags. Never use them for passwords, financial records, or private communications&mdash;use modern authenticated cryptography such as <strong>AES-256-GCM</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/crypto.js"></script>
+</body>
+</html>
